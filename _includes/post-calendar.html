@@ -112,3 +112,71 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderCalendar(viewYear, viewMonth);
 });
 </script>
+
+<style>
+.post-calendar {
+  max-width: 320px;
+  padding: 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+.cal-header button {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0 0.5rem;
+}
+.cal-weekdays, .cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.cal-weekdays {
+  font-size: 0.75rem;
+  opacity: 0.65;
+  margin-bottom: 0.25rem;
+}
+.cal-day {
+  aspect-ratio: 1;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  font-size: 0.85rem;
+}
+.cal-day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.cal-day.has-post {
+  background: #e3f2fd;
+  color: #1565c0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cal-day.selected {
+  background: #1565c0;
+  color: #ffffff;
+}
+.cal-post-list {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+.cal-list-date {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.cal-post-list ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+</style>
