@@ -1,7 +1,7 @@
 ---
 title: Calendar
 icon: fas fa-calendar-alt
-order: 5
+order: 4
 ---
 
 {% include post-calendar.html %}
