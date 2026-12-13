@@ -1,1 +1,114 @@
+<div class="post-calendar" id="post-calendar">
+  <div class="cal-header">
+    <button type="button" id="cal-prev" aria-label="이전 달">&lsaquo;</button>
+    <span id="cal-title"></span>
+    <button type="button" id="cal-next" aria-label="다음 달">&rsaquo;</button>
+  </div>
+  <div class="cal-weekdays">
+    <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+  </div>
+  <div class="cal-days" id="cal-days"></div>
+  <div class="cal-post-list" id="cal-post-list"></div>
+</div>
 
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const dataUrl = "{{ '/assets/posts-data.json' | relative_url }}";
+  let posts = [];
+  try {
+    const res = await fetch(dataUrl);
+    posts = await res.json();
+  } catch (err) {
+    console.error("캘린더 데이터 로드 실패:", err);
+    return;
+  }
+
+  // 날짜별 포스트 그룹화: { "2026-12-13": [{ title, url }, ...] }
+  const postsByDate = {};
+  posts.forEach(p => {
+    if (!postsByDate[p.date]) postsByDate[p.date] = [];
+    postsByDate[p.date].push(p);
+  });
+
+  // 최신 포스트가 있는 달을 기본값으로 표시 (포스트가 없으면 오늘 날짜 기준)
+  const initialDate = posts.length ? new Date(posts[0].date) : new Date();
+  let viewYear = initialDate.getFullYear();
+  let viewMonth = initialDate.getMonth();
+
+  const titleEl = document.getElementById("cal-title");
+  const daysEl = document.getElementById("cal-days");
+  const listEl = document.getElementById("cal-post-list");
+
+  function renderCalendar(year, month) {
+    titleEl.textContent = `${year}년 ${month + 1}월`;
+    daysEl.innerHTML = "";
+    listEl.innerHTML = "";
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      daysEl.appendChild(document.createElement("span"));
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const mm = String(month + 1).padStart(2, "0");
+      const dd = String(d).padStart(2, "0");
+      const dateKey = `${year}-${mm}-${dd}`;
+      const dayPosts = postsByDate[dateKey];
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day";
+      btn.textContent = d;
+
+      if (dayPosts) {
+        btn.classList.add("has-post");
+        btn.title = `${dayPosts.length}개의 포스트`;
+        btn.addEventListener("click", () => {
+          daysEl.querySelectorAll(".selected").forEach(el => el.classList.remove("selected"));
+          btn.classList.add("selected");
+          showPosts(dateKey, dayPosts);
+        });
+      } else {
+        btn.disabled = true;
+      }
+
+      daysEl.appendChild(btn);
+    }
+  }
+
+  function showPosts(dateKey, dayPosts) {
+    listEl.innerHTML = "";
+    const heading = document.createElement("div");
+    heading.className = "cal-list-date";
+    heading.textContent = `${dateKey} (${dayPosts.length})`;
+    listEl.appendChild(heading);
+
+    const ul = document.createElement("ul");
+    dayPosts.forEach(p => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = p.url;
+      a.textContent = p.title;
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    listEl.appendChild(ul);
+  }
+
+  document.getElementById("cal-prev").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar(viewYear, viewMonth);
+  });
+
+  document.getElementById("cal-next").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar(viewYear, viewMonth);
+  });
+
+  renderCalendar(viewYear, viewMonth);
+});
+</script>
